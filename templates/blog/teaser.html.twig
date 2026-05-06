@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <twig:Home:Header :page="page" />
+
+    <section class="resume-blog-teaser">
+        <div class="container resume-container">
+            <div class="resume-blog-teaser__layout" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                <div class="resume-blog-teaser__intro">
+                    <span class="resume-blog-teaser__eyebrow">Blog technique</span>
+                    <h1 class="resume-blog-teaser__title">Un blog pensé pour expliquer le code, les choix et les reprises de projet sans blabla.</h1>
+                    <p class="resume-blog-teaser__text">
+                        Je prépare un vrai levier éditorial autour de Symfony, Laravel, API Platform, WordPress, APIs métier et maintenance d’existant.
+                        L’idée n’est pas d’ajouter des articles de plus, mais de publier des contenus qui aident à comprendre, décider et construire plus proprement.
+                    </p>
+
+                    <div class="resume-blog-teaser__signals">
+                        <span>Requêtes business ciblées</span>
+                        <span>Cas d’usage réels</span>
+                        <span>Expertise backend exploitable</span>
+                    </div>
+
+                    <div class="resume-blog-teaser__actions">
+                        <a href="{{ path('app_home') }}#projects" class="resume-btn resume-btn-primary">Voir les projets</a>
+                        <a href="{{ path('app_home', {contact: 1}) }}#contact" class="resume-btn resume-btn-outline-primary" data-action="click->contact-launcher#open">Parler du besoin</a>
+                    </div>
+                </div>
+
+                <div class="resume-blog-teaser__columns">
+                    <article class="resume-blog-teaser__strip">
+                        <span class="resume-blog-teaser__strip-label">À venir</span>
+                        <ul class="resume-blog-teaser__topics">
+                            <li>Quand reprendre un projet Symfony au lieu de le réécrire</li>
+                            <li>API Platform : dans quels cas c’est un bon choix</li>
+                            <li>Comment rendre un back-office vraiment utile aux équipes</li>
+                            <li>Reprendre un WordPress sans l’alourdir</li>
+                        </ul>
+                    </article>
+
+                    <div class="resume-blog-teaser__list">
+                        <article class="resume-blog-teaser__item">
+                            <span class="resume-blog-teaser__item-kicker">SEO + crédibilité</span>
+                            <h3>Des sujets qui répondent à de vraies recherches</h3>
+                            <p>Le blog visera des requêtes utiles autour de Symfony freelance, PHP backend, API métier, maintenance d’existant et back-offices sur mesure.</p>
+                        </article>
+                        <article class="resume-blog-teaser__item">
+                            <span class="resume-blog-teaser__item-kicker">Terrain</span>
+                            <h3>Du contenu plus fort qu’un simple blog technique</h3>
+                            <p>Études de cas anonymisées, arbitrages backend, choix d’architecture, dette technique et décisions qui tiennent quand le projet devient réel.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <twig:Home:Footer :page="page" />
+{% endblock %}

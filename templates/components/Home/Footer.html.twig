@@ -1,0 +1,28 @@
+<footer class="resume-footer">
+    {% set brandLogo = page.brandLogoPath is not empty ? asset('uploads/branding/' ~ page.brandLogoPath) : asset('uploads/homepage/hero-photo.png') %}
+
+    <div class="container resume-container">
+        <div class="resume-footer__wrapper">
+            <div class="footer-logo">
+                <a href="{{ path('app_home') }}" class="logo">
+                    <img src="{{ brandLogo }}" alt="{{ page.brandName }}" width="48" height="48" loading="lazy" decoding="async">
+                    <span class="text">{{ page.brandName }} {{ page.brandLine }}</span>
+                </a>
+            </div>
+
+            <div class="resume-footer__meta">
+                <p>
+                    {{ page.footerCopyright }}
+                    <span class="resume-footer__heart" aria-hidden="true">♥</span>
+                    Développé avec Symfony et Twig.
+                </p>
+
+                <nav class="resume-footer__nav" aria-label="Navigation footer">
+                    <a href="{{ path('app_blog_teaser') }}">Blog</a>
+                    <a href="{{ path('app_legal_notices') }}">Mentions légales</a>
+                    <a href="{{ path('app_privacy_policy') }}">Confidentialité</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</footer>

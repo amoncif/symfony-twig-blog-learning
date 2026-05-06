@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <section class="resume-cta" style="min-height: 100vh; display: flex; align-items: center;">
+        <div class="container resume-container">
+            <div class="resume-cta-wrapper" style="max-width: 560px; margin: 0 auto;">
+                <h1 class="title">Connexion admin</h1>
+                {% if error %}
+                    <p class="text" style="color: #cf5955;">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+                {% endif %}
+                <form method="post" class="mt-4 text-start" data-turbo="false">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Email</label>
+                        <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <input type="password" id="password" name="_password" autocomplete="current-password" required class="form-control">
+                    </div>
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                    <button type="submit" class="resume-btn resume-btn-primary">Se connecter</button>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}

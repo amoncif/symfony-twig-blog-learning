@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lemoncef-app
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      APP_SECRET: ${APP_SECRET}
+      DATABASE_URL: sqlite:////var/www/html/var/data_prod.db
+      DEFAULT_URI: https://${APP_DOMAIN}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD}
+      CONTACT_RECIPIENT_EMAIL: ${CONTACT_RECIPIENT_EMAIL:-lemo.aissaoui@gmail.com}
+      MAILER_FROM_EMAIL: ${MAILER_FROM_EMAIL:-contact@lemoncef.fr}
+      MAILER_DSN: ${MAILER_DSN:-sendmail://default}
+      POSTFIX_RELAYHOST: ${POSTFIX_RELAYHOST:-}
+      POSTFIX_RELAY_USER: ${POSTFIX_RELAY_USER:-}
+      POSTFIX_RELAY_PASSWORD: ${POSTFIX_RELAY_PASSWORD:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges,127.0.0.1,REMOTE_ADDR}
+    ports:
+      - "127.0.0.1:8095:80"
+    volumes:
+      - ${UPLOADS_DIR}:/var/www/html/public/uploads
+      - ${DATABASE_FILE}:/var/www/html/var/data_prod.db
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: lemoncef-uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ${UPTIME_KUMA_DATA_DIR}:/app/data

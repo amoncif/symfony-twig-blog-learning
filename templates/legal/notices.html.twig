@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <twig:Home:Header :page="page" />
+
+    <section class="resume-legal">
+        <div class="container resume-container">
+            <div class="resume-legal__hero" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                <span class="resume-legal__eyebrow">Informations légales</span>
+                <h1 class="resume-legal__title">Mentions légales</h1>
+                <p class="resume-legal__lead">
+                    Cette page rassemble les informations essentielles d’édition, d’hébergement et d’usage du site lemoncef.fr.
+                </p>
+            </div>
+
+            <div class="resume-legal__grid">
+                <article class="resume-legal__card">
+                    <h2>Éditeur du site</h2>
+                    <p>
+                        Le site <strong>lemoncef.fr</strong> est édité par <strong>Moncif Aissaoui</strong>, développeur PHP freelance basé en France.
+                    </p>
+                    <p>
+                        Contact : <a class="resume-legal__inline-link" href="mailto:dev@lemoncef.fr">dev@lemoncef.fr</a>
+                    </p>
+                    <div class="resume-legal__highlight">
+                        <div><strong>Responsable de la publication :</strong> Moncif Aissaoui</div>
+                        <div><strong>Activité :</strong> développement web freelance, applications métier, APIs et back-offices.</div>
+                    </div>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Hébergement</h2>
+                    <p>
+                        Le site est hébergé sur une infrastructure OVHcloud.
+                    </p>
+                    <p>
+                        <strong>OVHcloud</strong><br>
+                        2 rue Kellermann<br>
+                        59100 Roubaix<br>
+                        France<br>
+                        <a class="resume-legal__inline-link" href="https://www.ovhcloud.com/fr/" target="_blank" rel="noopener noreferrer">www.ovhcloud.com</a>
+                    </p>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Propriété intellectuelle</h2>
+                    <p>
+                        Sauf mention contraire, les contenus présents sur ce site, notamment les textes, visuels, éléments d’interface, logos, illustrations et articles,
+                        sont protégés par le droit d’auteur. Toute reproduction, adaptation, diffusion ou réutilisation, totale ou partielle, sans autorisation préalable,
+                        est interdite.
+                    </p>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Responsabilité</h2>
+                    <p>
+                        Les informations publiées sur ce site sont fournies à titre informatif et professionnel. Malgré le soin apporté au contenu,
+                        aucune garantie n’est donnée quant à l’absence d’erreur, d’omission ou d’indisponibilité ponctuelle.
+                    </p>
+                    <p>
+                        L’éditeur se réserve le droit de faire évoluer ou corriger le contenu du site à tout moment.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <twig:Home:Footer :page="page" />
+{% endblock %}

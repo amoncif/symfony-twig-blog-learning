@@ -1,0 +1,110 @@
+<section class="resume-cta" id="contact">
+    <div class="container resume-container">
+        {% set successFlashes = app.flashes('contact_success') %}
+        {% set errorFlashes = app.flashes('contact_error') %}
+        {% set contactUrl = path('app_home', {contact: 1}) ~ '#contact' %}
+        {% set shouldOpenModal = openContactModal|default(false) or ((contactForm.vars.submitted ?? false) and not contactForm.vars.valid) %}
+        {% if errorFlashes is not empty %}
+            {% set shouldOpenModal = true %}
+        {% endif %}
+
+        <div class="resume-cta__wrapper" data-controller="contact-modal" data-contact-modal-open-on-load-value="{{ shouldOpenModal ? 'true' : 'false' }}">
+            <div class="resume-cta__content text-center" data-aos="zoom-in" data-aos-duration="1000" data-aos-once="false">
+                <div class="resume-section-title">
+                    <h2 class="title">{{ page.ctaTitle }}</h2>
+                    <p class="text">{{ page.ctaDescription|nl2br }}</p>
+                </div>
+
+                <div class="resume-cta__actions">
+                    <a class="resume-btn resume-btn-primary" href="{{ contactUrl }}" data-action="click->contact-launcher#open">
+                        {{ page.ctaButtonLabel }}
+                        <svg class="ms-2" width="25" height="24" viewBox="0 0 25 24" fill="none" aria-hidden="true">
+                            <path d="M13.9697 8.53033C13.6768 8.23744 13.6768 7.76256 13.9697 7.46967C14.2626 7.17678 14.7374 7.17678 15.0303 7.46967L19.0303 11.4697C19.3232 11.7626 19.3232 12.2374 19.0303 12.5303L15.0303 16.5303C14.7374 16.8232 14.2626 16.8232 13.9697 16.5303C13.6768 16.2374 13.6768 15.7626 13.9697 15.4697L16.6893 12.75H7C6.58579 12.75 6.25 12.4142 6.25 12C6.25 11.5858 6.58579 11.25 7 11.25H16.6893L13.9697 8.53033Z" fill="white" />
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="resume-contact-form__note">
+                    Réponse habituellement sous 24 à 48 h. Les demandes sont filtrées pour limiter le spam.
+                </div>
+                <div class="resume-contact-form__meta">
+                    Les informations envoyées servent uniquement à traiter votre demande professionnelle.
+                    <a href="{{ path('app_privacy_policy') }}">Confidentialité</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="{{ path('app_legal_notices') }}">Mentions légales</a>
+                </div>
+
+                {% for message in successFlashes %}
+                    <div class="resume-contact-form__alert resume-contact-form__alert--success resume-contact-form__alert--inline">{{ message }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="resume-contact-modal" data-contact-modal-target="dialog" data-action="click->contact-modal#backdropClose" hidden>
+                <div class="resume-contact-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+                    <button class="resume-contact-modal__close" type="button" aria-label="Fermer la fenêtre de contact" data-action="contact-modal#close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+
+                    <div class="resume-contact-modal__header">
+                        <h3 class="resume-contact-modal__title" id="contact-modal-title">{{ page.ctaTitle }}</h3>
+                        <p class="resume-contact-modal__text">{{ page.ctaDescription|nl2br }}</p>
+                    </div>
+
+                    <div class="resume-contact-form__panel">
+                        {% for message in errorFlashes %}
+                            <div class="resume-contact-form__alert resume-contact-form__alert--error">{{ message }}</div>
+                        {% endfor %}
+
+                        {{ form_errors(contactForm) }}
+
+                        {{ form_start(contactForm) }}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form_label(contactForm.fullName, null, { label_attr: { class: 'resume-contact-form__label' } }) }}
+                                    {{ form_widget(contactForm.fullName, { attr: { class: 'resume-contact-form__control', autofocus: shouldOpenModal ? 'autofocus' : false } }) }}
+                                    {{ form_errors(contactForm.fullName) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_label(contactForm.email, null, { label_attr: { class: 'resume-contact-form__label' } }) }}
+                                    {{ form_widget(contactForm.email, { attr: { class: 'resume-contact-form__control' } }) }}
+                                    {{ form_errors(contactForm.email) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_label(contactForm.company, null, { label_attr: { class: 'resume-contact-form__label' } }) }}
+                                    {{ form_widget(contactForm.company, { attr: { class: 'resume-contact-form__control' } }) }}
+                                    {{ form_errors(contactForm.company) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_label(contactForm.phone, null, { label_attr: { class: 'resume-contact-form__label' } }) }}
+                                    {{ form_widget(contactForm.phone, { attr: { class: 'resume-contact-form__control' } }) }}
+                                    {{ form_errors(contactForm.phone) }}
+                                </div>
+                                <div class="col-12">
+                                    {{ form_label(contactForm.message, null, { label_attr: { class: 'resume-contact-form__label' } }) }}
+                                    {{ form_widget(contactForm.message, { attr: { class: 'resume-contact-form__control resume-contact-form__control--textarea' } }) }}
+                                    {{ form_errors(contactForm.message) }}
+                                </div>
+                                <div class="col-12">
+                                    {{ form_row(contactForm.website) }}
+                                    {{ form_widget(contactForm.startedAt) }}
+                                    <p class="resume-contact-form__legal">
+                                        En envoyant ce formulaire, vous acceptez que les informations strictement nécessaires au traitement de votre demande soient conservées.
+                                        <a href="{{ path('app_privacy_policy') }}">Politique de confidentialité</a>
+                                        <span aria-hidden="true">·</span>
+                                        <a href="{{ path('app_legal_notices') }}">Mentions légales</a>
+                                    </p>
+                                    <button class="resume-btn resume-btn-primary" type="submit">
+                                        {{ page.ctaButtonLabel }}
+                                        <svg class="ms-2" width="25" height="24" viewBox="0 0 25 24" fill="none" aria-hidden="true">
+                                            <path d="M13.9697 8.53033C13.6768 8.23744 13.6768 7.76256 13.9697 7.46967C14.2626 7.17678 14.7374 7.17678 15.0303 7.46967L19.0303 11.4697C19.3232 11.7626 19.3232 12.2374 19.0303 12.5303L15.0303 16.5303C14.7374 16.8232 14.2626 16.8232 13.9697 16.5303C13.6768 16.2374 13.6768 15.7626 13.9697 15.4697L16.6893 12.75H7C6.58579 12.75 6.25 12.4142 6.25 12C6.25 11.5858 6.58579 11.25 7 11.25H16.6893L13.9697 8.53033Z" fill="white" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        {{ form_end(contactForm) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <twig:Home:Header :page="page" />
+
+    {% set imagePath = post.featuredImagePath %}
+    {% set shareUrl = seo.canonical ?? absolute_url(path('app_blog_show', {slug: post.slug})) %}
+    {% set shareTitle = post.title ~ ' | lemoncef.fr' %}
+    {% set imageUrl = imagePath
+        ? (imagePath starts with 'http'
+            ? imagePath
+            : asset(imagePath starts with '/' ? imagePath|slice(1) : 'uploads/blog/' ~ imagePath))
+        : asset(page.heroImageLightPath is not empty ? 'uploads/homepage/' ~ page.heroImageLightPath : 'uploads/homepage/hero-1775224541.png') %}
+
+    <section class="resume-blog resume-blog--stories-single">
+        <div class="container resume-container">
+            <nav class="resume-blog-breadcrumb" aria-label="Fil d’Ariane">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <span>/</span>
+                <a href="{{ path('app_blog_teaser') }}">Blog</a>
+                {% if post.primaryCategory %}
+                    <span>/</span>
+                    <a href="{{ path('app_blog_teaser', {category: post.primaryCategory.slug}) }}">{{ post.primaryCategory.name }}</a>
+                {% endif %}
+                <span>/</span>
+                <span aria-current="page">{{ post.title }}</span>
+            </nav>
+
+            <div class="resume-stories-single">
+                <article class="resume-stories-single__article" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                    <header class="resume-stories-single__head">
+                        <div class="resume-stories-meta">
+                            {% if post.primaryCategory %}
+                                <a href="{{ path('app_blog_teaser', {category: post.primaryCategory.slug}) }}" class="resume-stories-badge">{{ post.primaryCategory.name }}</a>
+                            {% endif %}
+                            {% if post.publishedAt %}<span>{{ post.publishedAt|date('d M Y') }}</span>{% endif %}
+                            <span>{{ post.readingTime }} min de lecture</span>
+                        </div>
+                        <h1>{{ post.title }}</h1>
+                        <p>{{ post.excerpt }}</p>
+                    </header>
+
+                    <img src="{{ imageUrl }}" alt="{{ post.title }} - article technique" class="resume-stories-single__image" loading="eager" decoding="async" fetchpriority="high">
+
+                    <div class="resume-blog-article__content" data-controller="code-block">
+                        {{ post.content|raw }}
+                    </div>
+
+                    {% if post.tags is not empty %}
+                        <div class="resume-blog-article__tags">
+                            {% for tag in post.tags %}
+                                <a href="{{ path('app_blog_teaser', {tag: tag.slug}) }}">{{ tag.name }}</a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="resume-blog-share" data-controller="share-article" data-share-article-url-value="{{ shareUrl }}" data-share-article-title-value="{{ shareTitle }}">
+                        <div class="resume-blog-share__head">
+                            <span class="resume-blog-share__eyebrow">Partager</span>
+                            <h3 class="resume-blog-share__title">Faire circuler cet article</h3>
+                            <p class="resume-blog-share__text">Si ce contenu peut aider quelqu’un dans son projet, tu peux le partager directement.</p>
+                        </div>
+                        <div class="resume-blog-share__actions">
+                            <button type="button" class="resume-blog-share__button resume-blog-share__button--primary" data-action="share-article#nativeShare">
+                                Partager
+                            </button>
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ shareUrl|url_encode }}" target="_blank" rel="noopener noreferrer" class="resume-blog-share__button">LinkedIn</a>
+                            <a href="https://twitter.com/intent/tweet?text={{ shareTitle|url_encode }}&url={{ shareUrl|url_encode }}" target="_blank" rel="noopener noreferrer" class="resume-blog-share__button">X</a>
+                            <a href="https://wa.me/?text={{ (shareTitle ~ ' ' ~ shareUrl)|url_encode }}" target="_blank" rel="noopener noreferrer" class="resume-blog-share__button">WhatsApp</a>
+                            <button type="button" class="resume-blog-share__button" data-share-article-target="copyButton" data-action="share-article#copy">Copier le lien</button>
+                        </div>
+                    </div>
+
+                    <div class="resume-blog-article-cta">
+                        <p>Tu dois structurer un backend, clarifier une API ou reprendre un existant en production ?</p>
+                        <a href="{{ path('app_home', {contact: 1}) }}#contact" class="resume-btn resume-btn-outline-primary" data-action="click->contact-launcher#open">
+                            Échanger sur ton besoin
+                        </a>
+                    </div>
+                </article>
+
+                <aside class="resume-stories-single__sidebar" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                    {% include 'blog/_sidebar.html.twig' with {
+                        categories: categories,
+                        tags: tags,
+                        featuredPosts: popularPosts,
+                        recentPosts: recentPosts,
+                        activeCategory: post.primaryCategory,
+                        activeTag: null,
+                        searchQuery: '',
+                        sidebarAuthor: sidebarAuthor
+                    } only %}
+                </aside>
+            </div>
+
+            {% if relatedPosts is not empty %}
+                <section class="resume-stories-single__related" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                    <div class="resume-stories-home__section-head">
+                        <h2>À lire aussi</h2>
+                    </div>
+                    <div class="resume-stories-home__latest-grid">
+                        {% for relatedPost in relatedPosts %}
+                            {% include 'blog/_post_card.html.twig' with {post: relatedPost, page: page} only %}
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    </section>
+
+    <twig:Home:Footer :page="page" />
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <twig:Home:Header :page="page" />
+
+    <section class="resume-legal">
+        <div class="container resume-container">
+            <div class="resume-legal__hero" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                <span class="resume-legal__eyebrow">Données personnelles</span>
+                <h1 class="resume-legal__title">Politique de confidentialité</h1>
+                <p class="resume-legal__lead">
+                    Les données personnelles collectées sur lemoncef.fr sont limitées au strict nécessaire pour répondre aux demandes de contact,
+                    sécuriser le site et suivre son bon fonctionnement.
+                </p>
+            </div>
+
+            <div class="resume-legal__grid">
+                <article class="resume-legal__card">
+                    <h2>Quelles données sont collectées ?</h2>
+                    <p>Lors de l’utilisation du formulaire de contact, les données suivantes peuvent être enregistrées :</p>
+                    <ul>
+                        <li>nom et prénom ;</li>
+                        <li>adresse e-mail ;</li>
+                        <li>société et téléphone si vous les renseignez ;</li>
+                        <li>contenu du message ;</li>
+                        <li>date d’envoi, adresse IP et user-agent, à des fins de sécurité et de filtrage anti-spam.</li>
+                    </ul>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Pourquoi ces données sont-elles utilisées ?</h2>
+                    <ul>
+                        <li>répondre à une prise de contact ou à une demande de mission ;</li>
+                        <li>préparer un échange précontractuel si votre demande porte sur une prestation ;</li>
+                        <li>détecter le spam, les abus et les comportements techniques anormaux ;</li>
+                        <li>suivre le bon fonctionnement du site et de l’administration.</li>
+                    </ul>
+                    <div class="resume-legal__highlight">
+                        <div><strong>Base juridique :</strong> mesures précontractuelles à votre demande pour le formulaire de contact, et intérêt légitime pour la sécurité, le filtrage anti-spam et les journaux techniques.</div>
+                    </div>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Durées de conservation</h2>
+                    <ul>
+                        <li>demandes de contact : jusqu’à 3 ans après le dernier échange sans suite contractuelle ;</li>
+                        <li>données techniques et journaux de navigation utiles au suivi et à la sécurité : jusqu’à 12 mois maximum ;</li>
+                        <li>si une relation contractuelle démarre, les données utiles peuvent être conservées plus longtemps dans le cadre des obligations légales et comptables applicables.</li>
+                    </ul>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Destinataires</h2>
+                    <p>
+                        Les données sont destinées à Moncif Aissaoui, uniquement pour le traitement des demandes et l’administration du site.
+                        Elles peuvent être hébergées ou transitent techniquement via des prestataires nécessaires au fonctionnement du service,
+                        notamment l’hébergeur OVHcloud et les outils d’envoi d’e-mails configurés pour le site.
+                    </p>
+                    <p>
+                        Aucune revente de données n’est effectuée.
+                    </p>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Vos droits</h2>
+                    <p>
+                        Conformément au RGPD, vous pouvez demander l’accès, la rectification ou l’effacement de vos données,
+                        ainsi que la limitation ou l’opposition au traitement lorsque cela est applicable.
+                    </p>
+                    <p>
+                        Pour exercer vos droits : <a class="resume-legal__inline-link" href="mailto:dev@lemoncef.fr">dev@lemoncef.fr</a>
+                    </p>
+                    <p>
+                        Vous pouvez également introduire une réclamation auprès de la
+                        <a class="resume-legal__inline-link" href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">CNIL</a>.
+                    </p>
+                </article>
+
+                <article class="resume-legal__card">
+                    <h2>Cookies et traceurs</h2>
+                    <p>
+                        Le site n’utilise pas de cookies publicitaires ni de suivi marketing agressif. Les éléments techniques indispensables au fonctionnement du site,
+                        à la session d’administration, à la sécurité du formulaire et aux préférences d’affichage peuvent en revanche être utilisés.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <twig:Home:Footer :page="page" />
+{% endblock %}

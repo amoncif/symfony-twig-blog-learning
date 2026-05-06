@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>Moncif Aissaoui</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#d57653"/>
+      <stop offset="100%" stop-color="#b74848"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#111418"/>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bg)"/>
+  <path d="M18 44V20h7.4l6.6 11.2L38.6 20H46v24h-6.6V31.5L34 40.2h-3.6l-5.3-8.7V44H18Z" fill="#fff"/>
+</svg>

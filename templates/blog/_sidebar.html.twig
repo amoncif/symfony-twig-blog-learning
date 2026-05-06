@@ -1,0 +1,83 @@
+<aside class="resume-blog-sidebar">
+    <section class="resume-blog-sidebar__block">
+        <h3>Recherche</h3>
+        <form action="{{ path('app_blog_teaser') }}" method="get" class="resume-blog-sidebar__search">
+            {% if activeCategory is defined and activeCategory %}
+                <input type="hidden" name="category" value="{{ activeCategory.slug }}">
+            {% endif %}
+            {% if activeTag is defined and activeTag %}
+                <input type="hidden" name="tag" value="{{ activeTag.slug }}">
+            {% endif %}
+            <input type="search" name="q" value="{{ searchQuery|default('') }}" placeholder="Symfony, API Platform, reprise…" aria-label="Rechercher dans le blog">
+            <button type="submit" class="resume-btn resume-btn-primary">Chercher</button>
+        </form>
+    </section>
+
+    {% if categories is not empty %}
+        <section class="resume-blog-sidebar__block">
+            <h3>Catégories</h3>
+            <ul class="resume-blog-sidebar__list">
+                {% for item in categories %}
+                    <li>
+                        <a href="{{ path('app_blog_teaser', {category: item.category.slug}) }}" {% if activeCategory is defined and activeCategory and activeCategory.slug == item.category.slug %}class="is-active"{% endif %}>
+                            <span>{{ item.category.name }}</span>
+                            <span>{{ item.postCount }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if tags is not empty %}
+        <section class="resume-blog-sidebar__block">
+            <h3>Tags</h3>
+            <div class="resume-blog-sidebar__tags">
+                {% for item in tags %}
+                    <a href="{{ path('app_blog_teaser', {tag: item.tag.slug}) }}" class="{% if activeTag is defined and activeTag and activeTag.slug == item.tag.slug %}is-active{% endif %}">
+                        {{ item.tag.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if featuredPosts is defined and featuredPosts is not empty %}
+        <section class="resume-blog-sidebar__block">
+            <h3>À lire en priorité</h3>
+            <ul class="resume-blog-sidebar__stack">
+                {% for featuredPost in featuredPosts %}
+                    <li>
+                        <a href="{{ path('app_blog_show', {slug: featuredPost.slug}) }}">{{ featuredPost.title }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if recentPosts is not empty %}
+        <section class="resume-blog-sidebar__block">
+            <h3>Articles récents</h3>
+            <ul class="resume-blog-sidebar__stack">
+                {% for recentPost in recentPosts %}
+                    <li>
+                        <a href="{{ path('app_blog_show', {slug: recentPost.slug}) }}">{{ recentPost.title }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="resume-blog-sidebar__block resume-blog-sidebar__block--author">
+        <span class="resume-blog-sidebar__eyebrow">Auteur</span>
+        <h3>{{ sidebarAuthor.name }}</h3>
+        <p class="resume-blog-sidebar__role">{{ sidebarAuthor.role }}</p>
+        <p>{{ sidebarAuthor.description }}</p>
+    </section>
+
+    <section class="resume-blog-sidebar__block resume-blog-sidebar__block--cta">
+        <h3>Un sujet proche du vôtre ?</h3>
+        <p>Si vous devez reprendre un backend, clarifier une API ou remettre un projet PHP dans une trajectoire plus saine, on peut en parler simplement.</p>
+        <a href="{{ path('app_home', {contact: 1}) }}#contact" class="resume-btn resume-btn-primary" data-action="click->contact-launcher#open">Parler d’un besoin</a>
+    </section>
+</aside>

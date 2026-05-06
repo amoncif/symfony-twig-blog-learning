@@ -1,0 +1,42 @@
+<section class="resume-hero">
+    {% set heroLight = page.heroImageLightPath starts with '/' ? page.heroImageLightPath : asset('uploads/homepage/' ~ page.heroImageLightPath) %}
+    {% set heroDark = page.heroImageDarkPath starts with '/' ? page.heroImageDarkPath : asset('uploads/homepage/' ~ page.heroImageDarkPath) %}
+    {% set contactUrl = path('app_home', {contact: 1}) ~ '#contact' %}
+    {% set primaryCtaUrl = page.heroPrimaryCtaUrl starts with '#contact' ? contactUrl : page.heroPrimaryCtaUrl %}
+        <div class="container resume-container">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-lg-4 order-lg-1 col-md-8 mb-5 mb-md-0 col-xs-10">
+                <div class="resume-hero__iamge" data-aos="fade-left" data-aos-duration="1000" data-aos-once="false">
+                    <img class="w-100 lite d-block" src="{{ heroLight }}" alt="{{ page.heroTitle }}" fetchpriority="high" decoding="async">
+                    <img class="w-100 dark d-none" src="{{ heroDark }}" alt="{{ page.heroTitle }}" fetchpriority="high" decoding="async">
+                </div>
+            </div>
+            <div class="col-lg-7 order-lg-0 col-md-8">
+                <div class="resume-display-title text-center text-lg-start" data-aos="fade-right" data-aos-duration="1000" data-aos-once="false">
+                    <h6 class="subtitle"><span class="line"></span> {{ page.heroGreeting }}</h6>
+                    <h1 class="title">{{ page.heroTitle }}</h1>
+                    <p class="text"><span class="fw-600">{{ page.heroRole }}</span> {{ page.heroLocation }}</p>
+                    <p class="text">{{ page.heroDescription }}</p>
+                    <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                        <a class="resume-btn resume-btn-primary" href="{{ primaryCtaUrl }}"{% if primaryCtaUrl == contactUrl %} data-action="click->contact-launcher#open"{% endif %}>
+                            {{ page.heroPrimaryCtaLabel }}
+                        </a>
+                        {% if page.heroSecondaryCtaLabel is not empty %}
+                            <a class="resume-btn resume-btn-outline-primary" href="{{ page.heroSecondaryCtaUrl }}">
+                                {{ page.heroSecondaryCtaLabel }}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="resume-socialmedia-link mt-5 mt-lg-0">
+            <h6 class="text">{{ page.socialHeading }}</h6>
+            <ul class="list-group">
+                {% for social in page.socialLinks %}
+                    <li><a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}"><i class="{{ social.iconClass }}"></i></a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,49 @@
+<header class="site-header site-header--menu-right resume-header mobile-menu-trigger-dark" data-controller="mobile-menu">
+    {% set brandLogo = page.brandLogoPath is not empty ? asset('uploads/branding/' ~ page.brandLogoPath) : asset('uploads/homepage/hero-photo.png') %}
+    {% set aboutUrl = path('app_home') ~ '#about' %}
+    {% set testimonialsUrl = path('app_home') ~ '#testimonials' %}
+    {% set resumeUrl = path('app_home') ~ '#resume' %}
+    {% set projectsUrl = path('app_home') ~ '#projects' %}
+    {% set contactUrl = path('app_home', {contact: 1}) ~ '#contact' %}
+    {% set primaryCtaUrl = page.heroPrimaryCtaUrl starts with '#contact' ? contactUrl : (page.heroPrimaryCtaUrl starts with '#' ? path('app_home') ~ page.heroPrimaryCtaUrl : page.heroPrimaryCtaUrl) %}
+    <div class="container resume-container">
+        <nav class="navbar site-navbar">
+            <div class="site-header__brand">
+                <a href="{{ path('app_home') }}" class="logo">
+                    <img src="{{ brandLogo }}" alt="{{ page.brandName }}">
+                    <span class="text">{{ page.brandName }} <br>{{ page.brandLine }}</span>
+                </a>
+            </div>
+            <div class="menu-block-wrapper">
+                <div class="menu-overlay" data-mobile-menu-target="overlay" data-action="click->mobile-menu#close"></div>
+                <nav class="menu-block menu-block-inner" id="append-menu-header" data-mobile-menu-target="menu">
+                    <div class="mobile-menu-head">
+                        <div class="site-header__brand">
+                            <a href="{{ path('app_home') }}" class="logo">
+                                <img src="{{ brandLogo }}" alt="{{ page.brandName }}">
+                                <span class="text">{{ page.brandName }} <br>{{ page.brandLine }}</span>
+                            </a>
+                        </div>
+                        <button type="button" class="mobile-menu-close" data-action="click->mobile-menu#close">&times;</button>
+                    </div>
+                    <ul class="site-menu-main">
+                        <li class="nav-item"><a href="{{ aboutUrl }}" class="nav-link-item" data-action="click->mobile-menu#close">À propos</a></li>
+                        <li class="nav-item"><a href="{{ testimonialsUrl }}" class="nav-link-item" data-action="click->mobile-menu#close">Avis</a></li>
+                        <li class="nav-item"><a href="{{ resumeUrl }}" class="nav-link-item" data-action="click->mobile-menu#close">Parcours</a></li>
+                        <li class="nav-item"><a href="{{ projectsUrl }}" class="nav-link-item" data-action="click->mobile-menu#close">Projets</a></li>
+                        <li class="nav-item"><a href="{{ path('app_blog_teaser') }}" class="nav-link-item" data-action="click->mobile-menu#close">Blog</a></li>
+                        <li class="nav-item"><a href="{{ contactUrl }}" class="nav-link-item" data-action="click->mobile-menu#close contact-launcher#open">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="header-button header-btn ms-lg-2">
+                    <a class="resume-btn resume-btn-outline-primary" href="{{ primaryCtaUrl }}"{% if primaryCtaUrl == contactUrl %} data-action="click->contact-launcher#open"{% endif %}>
+                        {{ page.heroPrimaryCtaLabel }}
+                    </a>
+                </div>
+            </div>
+            <button type="button" class="mobile-menu-trigger" data-action="click->mobile-menu#open">
+                <span></span>
+            </button>
+        </nav>
+    </div>
+</header>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ seo.title|default('Moncif Aissaoui | Développeur PHP senior') }}{% endblock %}</title>
+    <meta name="description" content="{{ seo.meta_description|default('Développeur PHP senior freelance basé en France.') }}">
+    <meta name="robots" content="{{ seo.robots|default('index,follow') }}">
+    <meta name="author" content="Moncif Aissaoui">
+    <meta name="theme-color" content="#d57653">
+    {% set faviconHref = seo.favicon|default(asset('favicon.svg')) %}
+    {% if seo.canonical is defined %}
+        <link rel="canonical" href="{{ seo.canonical }}">
+    {% endif %}
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Moncif Aissaoui">
+    <meta property="og:type" content="{{ seo.og_type|default('website') }}">
+    <meta property="og:title" content="{{ seo.og_title|default(seo.title|default('Moncif Aissaoui')) }}">
+    <meta property="og:description" content="{{ seo.og_description|default(seo.meta_description|default('')) }}">
+    {% if seo.canonical is defined %}
+        <meta property="og:url" content="{{ seo.canonical }}">
+    {% endif %}
+    {% if seo.og_image is defined %}
+        <meta property="og:image" content="{{ seo.og_image }}">
+        <meta property="og:image:secure_url" content="{{ seo.og_image }}">
+        <meta property="og:image:width" content="{{ seo.og_image_width|default('1600') }}">
+        <meta property="og:image:height" content="{{ seo.og_image_height|default('1200') }}">
+        <meta property="og:image:alt" content="{{ seo.og_image_alt|default('Moncif Aissaoui, développeur PHP senior freelance') }}">
+    {% endif %}
+    <meta name="twitter:card" content="{{ seo.twitter_card|default('summary_large_image') }}">
+    <meta name="twitter:title" content="{{ seo.twitter_title|default(seo.og_title|default(seo.title|default('Moncif Aissaoui'))) }}">
+    <meta name="twitter:description" content="{{ seo.twitter_description|default(seo.og_description|default(seo.meta_description|default(''))) }}">
+    {% if seo.canonical is defined %}
+        <meta name="twitter:url" content="{{ seo.canonical }}">
+    {% endif %}
+    {% if seo.twitter_image is defined %}
+        <meta name="twitter:image" content="{{ seo.twitter_image }}">
+        <meta name="twitter:image:alt" content="{{ seo.og_image_alt|default('Moncif Aissaoui, développeur PHP senior freelance') }}">
+    {% endif %}
+    <link rel="icon" href="{{ faviconHref }}">
+    <link rel="apple-touch-icon" href="{{ faviconHref }}">
+    {% if seo.canonical is defined %}
+        <link rel="alternate" hreflang="fr-FR" href="{{ seo.canonical }}">
+    {% endif %}
+    {% if seo.preload_image is defined %}
+        <link rel="preload" as="image" href="{{ seo.preload_image }}">
+    {% endif %}
+    <link rel="stylesheet" href="{{ asset('theme/lemoncef/css/lemoncef-base.css') }}">
+    <link rel="stylesheet" href="{{ asset('theme/lemoncef/fonts/typography-font/lemoncef-typography.css') }}">
+    <link rel="stylesheet" href="{{ asset('theme/lemoncef/fonts/fontawesome-5/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('theme/lemoncef/plugins/aos/aos.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('theme/lemoncef/css/lemoncef-theme.css') }}">
+    {% block stylesheets %}{% endblock %}
+    {{ importmap('app') }}
+    {% if seo.structured_data is defined %}
+        {% for graph in seo.structured_data %}
+            <script type="application/ld+json">{{ graph|json_encode|raw }}</script>
+        {% endfor %}
+    {% endif %}
+</head>
+<body data-theme-mode-panel-active data-theme="light" data-controller="theme-runtime contact-launcher">
+<div class="preloader-wrapper" data-controller="page-loader" aria-hidden="true">
+    <svg class="spinner" width="48" height="48" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg" role="presentation">
+        <circle class="path" fill="none" stroke-width="6" stroke-linecap="round" cx="33" cy="33" r="30"></circle>
+    </svg>
+</div>
+<div class="site-wrapper overflow-hidden">
+    {% block body %}{% endblock %}
+</div>
+<script src="{{ asset('theme/lemoncef/plugins/aos/aos.min.js') }}"></script>
+{% block javascripts %}{% endblock %}
+</body>
+</html>

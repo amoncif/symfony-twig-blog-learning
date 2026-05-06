@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }}</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --border: #d8e1ef;
+            --text: #162033;
+            --muted: #5d6a80;
+            --primary: #4d67c8;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
+        .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .topbar a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 24px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 18px 40px rgba(17, 24, 39, 0.05); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 18px; border-radius: 14px; background: var(--primary); color: #fff; text-decoration: none; font-weight: 600; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .btn-secondary { background: #edf3ff; color: var(--text); }
+        .eyebrow { color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 8px; text-transform: uppercase; }
+        .meta { font-size: 14px; margin-top: 10px; }
+        .hint { font-size: 13px; margin-top: 10px; }
+        .copy-feedback { color: var(--primary); font-size: 13px; font-weight: 600; margin-top: 10px; min-height: 20px; }
+        code { background: #edf3ff; border: 1px solid var(--border); border-radius: 10px; color: var(--text); display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; padding: 6px 8px; word-break: break-all; }
+        h1,h2,h3 { margin: 0 0 12px; }
+        p, li { color: var(--muted); line-height: 1.7; }
+        pre { background: #0f172a; color: #f8fafc; border-radius: 14px; padding: 18px; overflow: auto; }
+        ul { margin: 0; padding-left: 20px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div>
+            <h1>{{ page_title }}</h1>
+            <p>Accès rapides et commandes utiles pour surveiller le VPS et l’application.</p>
+        </div>
+        <a href="{{ path('admin') }}">Retour à l’admin</a>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="eyebrow">Netdata</div>
+            <h3>Accès via tunnel SSH</h3>
+            <p>Netdata n’est pas exposé publiquement. Ouvre d’abord le tunnel SSH, puis visite l’URL locale.</p>
+            <div class="meta"><code>{{ netdataLocalUrl }}</code></div>
+            <div class="btn-row">
+                <button type="button" class="btn" data-copy-command="ssh -L 19999:127.0.0.1:19999 ubuntu@152.228.130.95" data-copy-target="netdata-copy-feedback">Copier la commande</button>
+                <a href="{{ netdataLocalUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ouvrir l’interface locale</a>
+            </div>
+            <div id="netdata-copy-feedback" class="copy-feedback"></div>
+        </div>
+        <div class="card">
+            <div class="eyebrow">Uptime Kuma</div>
+            <h3>Accès via tunnel SSH</h3>
+            <p>Uptime Kuma reste privé sur le VPS. Passe par le tunnel SSH, puis ouvre l’URL locale.</p>
+            <div class="meta"><code>{{ uptimeKumaLocalUrl }}</code></div>
+            <div class="btn-row">
+                <button type="button" class="btn" data-copy-command="ssh -L 3001:127.0.0.1:3001 ubuntu@152.228.130.95" data-copy-target="uptime-copy-feedback">Copier la commande</button>
+                <a href="{{ uptimeKumaLocalUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ouvrir l’interface locale</a>
+            </div>
+            <div id="uptime-copy-feedback" class="copy-feedback"></div>
+        </div>
+        <div class="card">
+            <div class="eyebrow">Healthcheck</div>
+            <h3>Vérification publique</h3>
+            <p>Ce point d’entrée est accessible directement et permet de contrôler que l’application répond.</p>
+            <a href="{{ healthzUrl }}" target="_blank" rel="noopener noreferrer" class="btn">Vérifier /healthz</a>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+        <h2>Tunnels SSH</h2>
+        <pre>ssh -L 19999:127.0.0.1:19999 ubuntu@152.228.130.95
+ssh -L 3001:127.0.0.1:3001 ubuntu@152.228.130.95</pre>
+        <p class="hint">Le navigateur ne peut pas lancer un tunnel SSH local automatiquement. Le plus simple est de copier la commande puis de l’exécuter dans ton terminal.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+        <h2>Endpoints à surveiller</h2>
+        <ul>
+            {% for url in publicChecks %}
+                <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Logs et commandes utiles</h2>
+        <pre>docker logs lemoncef-app --tail 200
+docker compose --env-file /srv/lemoncef-symfony-portfolio/shared/docker.env -f docker-compose.prod.yml ps
+sudo tail -f /var/log/apache2/error.log
+curl -I https://lemoncef.fr/
+curl -I https://lemoncef.fr/admin/login
+curl https://lemoncef.fr/healthz</pre>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('[data-copy-command]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const command = button.getAttribute('data-copy-command');
+            const targetId = button.getAttribute('data-copy-target');
+            const target = targetId ? document.getElementById(targetId) : null;
+
+            if (!command) {
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(command);
+
+                if (target) {
+                    target.textContent = 'Commande copiée. Tu peux la coller directement dans le terminal.';
+                }
+            } catch (error) {
+                if (target) {
+                    target.textContent = 'Copie automatique indisponible. Sélectionne la commande juste en dessous.';
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

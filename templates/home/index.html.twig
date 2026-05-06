@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <twig:Home:Header :page="page" />
+    <twig:Home:Hero :page="page" />
+    <twig:Home:About :page="page" />
+    <twig:Home:Testimonials :page="page" />
+    <twig:Home:Resume :page="page" />
+    <twig:Home:Projects :page="page" />
+    <twig:Home:Cta :page="page" :contactForm="contactForm" :openContactModal="openContactModal" />
+    <twig:Home:Footer :page="page" />
+    <div class="theme-change-button" data-controller="theme-mode">
+        <div class="toggle-button-switcher bg-primary-500">
+            <input type="checkbox" class="toggle-button" data-theme-mode-target="toggle" data-action="theme-mode#toggle">
+        </div>
+    </div>
+{% endblock %}

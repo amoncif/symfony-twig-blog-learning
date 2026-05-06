@@ -1,0 +1,96 @@
+name: CI and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: lemoncef-symfony-portfolio-main
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: ctype, iconv, intl, mbstring, pdo_sqlite, sqlite3, xml, curl, zip
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Lint container
+        run: php bin/console lint:container
+
+      - name: Lint Twig
+        run: php bin/console lint:twig templates
+
+      - name: Run tests
+        run: php bin/phpunit
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: quality
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Prepare SSH key
+        env:
+          PROD_SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$PROD_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.PROD_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Upload application bundle
+        run: |
+          tar \
+            --exclude='.git' \
+            --exclude='var/cache' \
+            --exclude='var/log' \
+            --exclude='node_modules' \
+            -czf /tmp/lemoncef-symfony-portfolio.tgz .
+
+          scp -i ~/.ssh/id_ed25519 -P "${{ secrets.PROD_PORT }}" /tmp/lemoncef-symfony-portfolio.tgz "${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }}:/tmp/lemoncef-symfony-portfolio.tgz"
+
+      - name: Deploy on server
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -p "${{ secrets.PROD_PORT }}" "${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }}" \
+            "export APP_ADMIN_PASSWORD='${{ secrets.APP_ADMIN_PASSWORD }}' \
+            && export MAILER_DSN='${{ secrets.PROD_MAILER_DSN }}' \
+            && export MAILER_FROM_EMAIL='${{ secrets.PROD_MAILER_FROM_EMAIL }}' \
+            && export CONTACT_RECIPIENT_EMAIL='${{ secrets.PROD_CONTACT_RECIPIENT_EMAIL }}' \
+            && export SKIP_REPOSITORY_SYNC='1' \
+            && sudo mkdir -p \"\$(dirname '${{ secrets.PROD_APP_DIR }}')\" \
+            && sudo chown -R '${{ secrets.PROD_USER }}':www-data \"\$(dirname '${{ secrets.PROD_APP_DIR }}')\" \
+            && mkdir -p '${{ secrets.PROD_APP_DIR }}' \
+            && find '${{ secrets.PROD_APP_DIR }}' -mindepth 1 -maxdepth 1 -exec rm -rf {} + \
+            && tar -xzf /tmp/lemoncef-symfony-portfolio.tgz -C '${{ secrets.PROD_APP_DIR }}' \
+            && rm -f /tmp/lemoncef-symfony-portfolio.tgz \
+            && cd '${{ secrets.PROD_APP_DIR }}' \
+            && bash ops/server/bootstrap-production.sh \
+            && bash ops/server/deploy.sh"
+
+      - name: Smoke check production
+        run: |
+          curl -fsSIL --max-time 20 https://lemoncef.fr/
+          curl -fsSIL --max-time 20 https://www.lemoncef.fr/
+          curl -fsSIL --max-time 20 https://lemoncef.fr/admin/login
+          curl -fsS --max-time 20 https://lemoncef.fr/healthz

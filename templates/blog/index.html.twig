@@ -1,0 +1,228 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block body %}
+    <twig:Home:Header :page="page" />
+
+    {% set totalPosts = pagination.totalPosts|default(posts|length) %}
+    {% set isMagazineHome = searchQuery is empty and not activeCategory and not activeTag %}
+    {% set leadPost = posts|first %}
+    {% set featurePosts = posts|slice(1, 4) %}
+    {% set latestPosts = posts|slice(4, 8) %}
+
+    <section class="resume-blog resume-blog--stories">
+        <div class="container resume-container">
+            {% if isMagazineHome %}
+                <div class="resume-stories-home">
+                    <header class="resume-stories-home__hero" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                        <div class="resume-stories-home__intro">
+                            <span class="resume-stories-home__eyebrow">Blog technique</span>
+                            <h1 class="resume-stories-home__title">Le Blog</h1>
+                            <p class="resume-stories-home__text">
+                                Des articles orientés terrain pour mieux construire, maintenir et faire évoluer des applications web utiles.
+                            </p>
+                            <div class="resume-stories-home__rubrique-chips">
+                                {% for item in categories %}
+                                    {% if item.postCount > 0 %}
+                                        <a href="{{ path('app_blog_teaser', {category: item.category.slug}) }}">
+                                            <span>{{ item.category.name }}</span>
+                                            <small>{{ item.postCount }}</small>
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <aside class="resume-stories-home__subscribe">
+                            <h2>Rester à jour</h2>
+                            <p>Je partage des retours concrets sur Symfony, PHP, APIs, architecture backend et reprise d’existant.</p>
+                            <form action="{{ path('app_blog_teaser') }}" method="get" role="search">
+                                <input type="search" name="q" placeholder="Rechercher un sujet..." aria-label="Rechercher dans le blog">
+                                <button type="submit" class="resume-btn resume-btn-primary">Chercher</button>
+                            </form>
+                            <a href="{{ path('app_home', {contact: 1}) }}#contact" class="resume-btn resume-btn-outline-primary" data-action="click->contact-launcher#open">
+                                Parler d’un besoin
+                            </a>
+                        </aside>
+                    </header>
+
+                    {% if leadPost %}
+                        {% set leadImagePath = leadPost.featuredImagePath %}
+                        {% set leadImageUrl = leadImagePath
+                            ? (leadImagePath starts with 'http'
+                                ? leadImagePath
+                                : asset(leadImagePath starts with '/' ? leadImagePath|slice(1) : 'uploads/blog/' ~ leadImagePath))
+                            : asset(page.heroImageLightPath is not empty ? 'uploads/homepage/' ~ page.heroImageLightPath : 'uploads/homepage/hero-1775224541.png') %}
+
+                        <section class="resume-stories-home__featured" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                            <article class="resume-stories-featured-main">
+                                <a href="{{ path('app_blog_show', {slug: leadPost.slug}) }}" class="resume-stories-featured-main__media">
+                                    <img src="{{ leadImageUrl }}" alt="{{ leadPost.title }}" loading="lazy" decoding="async">
+                                </a>
+                                <div class="resume-stories-featured-main__content">
+                                    {% if leadPost.primaryCategory %}
+                                        <a href="{{ path('app_blog_teaser', {category: leadPost.primaryCategory.slug}) }}" class="resume-stories-badge">{{ leadPost.primaryCategory.name }}</a>
+                                    {% endif %}
+                                    <h2 class="resume-blog-card__title"><a href="{{ path('app_blog_show', {slug: leadPost.slug}) }}">{{ leadPost.title }}</a></h2>
+                                    <p>{{ leadPost.excerpt }}</p>
+                                    <div class="resume-stories-meta">
+                                        {% if leadPost.publishedAt %}<span>{{ leadPost.publishedAt|date('d M Y') }}</span>{% endif %}
+                                        <span>{{ leadPost.readingTime }} min</span>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <div class="resume-stories-featured-side">
+                                {% for post in featurePosts %}
+                                    {% set imagePath = post.featuredImagePath %}
+                                    {% set imageUrl = imagePath
+                                        ? (imagePath starts with 'http'
+                                            ? imagePath
+                                            : asset(imagePath starts with '/' ? imagePath|slice(1) : 'uploads/blog/' ~ imagePath))
+                                        : asset(page.heroImageLightPath is not empty ? 'uploads/homepage/' ~ page.heroImageLightPath : 'uploads/homepage/hero-1775224541.png') %}
+                                    <article class="resume-stories-featured-side__item">
+                                        <a href="{{ path('app_blog_show', {slug: post.slug}) }}" class="resume-stories-featured-side__thumb">
+                                            <img src="{{ imageUrl }}" alt="{{ post.title }}" loading="lazy" decoding="async">
+                                        </a>
+                                        <div>
+                                            {% if post.primaryCategory %}
+                                                <a href="{{ path('app_blog_teaser', {category: post.primaryCategory.slug}) }}" class="resume-stories-badge">{{ post.primaryCategory.name }}</a>
+                                            {% endif %}
+                                            <h3 class="resume-blog-card__title"><a href="{{ path('app_blog_show', {slug: post.slug}) }}">{{ post.title }}</a></h3>
+                                            <div class="resume-stories-meta">
+                                                {% if post.publishedAt %}<span>{{ post.publishedAt|date('d M Y') }}</span>{% endif %}
+                                                <span>{{ post.readingTime }} min</span>
+                                            </div>
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endif %}
+
+                    <section class="resume-stories-home__rubriques" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                        <div class="resume-stories-home__section-head">
+                            <h2>Articles par rubrique</h2>
+                            <a href="{{ path('app_blog_teaser') }}">Tout voir</a>
+                        </div>
+
+                        <div class="resume-stories-rubrique-list">
+                            {% for item in categories %}
+                                {% if item.postCount > 0 %}
+                                    {% set categoryPosts = [] %}
+                                    {% for categoryPost in posts %}
+                                        {% if categoryPost.primaryCategory and categoryPost.primaryCategory.slug == item.category.slug %}
+                                            {% set categoryPosts = categoryPosts|merge([categoryPost]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if categoryPosts is not empty %}
+                                        <article class="resume-stories-rubrique-item">
+                                            <div class="resume-stories-rubrique-item__head">
+                                                <h3><a href="{{ path('app_blog_teaser', {category: item.category.slug}) }}">{{ item.category.name }}</a></h3>
+                                                <span>{{ item.postCount }} article(s)</span>
+                                            </div>
+                                            <ul>
+                                                {% for post in categoryPosts|slice(0, 3) %}
+                                                    <li>
+                                                        <a href="{{ path('app_blog_show', {slug: post.slug}) }}">{{ post.title }}</a>
+                                                        <span>{{ post.readingTime }} min</span>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </article>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    {% if latestPosts is not empty %}
+                        <section class="resume-stories-home__latest" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                            <div class="resume-stories-home__section-head">
+                                <h2>Derniers articles</h2>
+                            </div>
+                            <div class="resume-stories-home__latest-grid">
+                                {% for post in latestPosts %}
+                                    {% include 'blog/_post_card.html.twig' with {post: post, page: page} only %}
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="resume-stories-listing" data-aos="fade-up" data-aos-duration="900" data-aos-once="false">
+                    <header class="resume-stories-listing__header">
+                        <span class="resume-stories-home__eyebrow">Filtre actif</span>
+                        <h1>
+                            {% if activeCategory %}
+                                Rubrique: {{ activeCategory.name }}
+                            {% elseif activeTag %}
+                                Tag: {{ activeTag.name }}
+                            {% elseif searchQuery is not empty %}
+                                Recherche: “{{ searchQuery }}”
+                            {% else %}
+                                Tous les articles
+                            {% endif %}
+                        </h1>
+                        <p>{{ totalPosts }} article(s) trouvé(s).</p>
+                        <a href="{{ path('app_blog_teaser') }}" class="resume-stories-listing__reset">Réinitialiser les filtres</a>
+                    </header>
+
+                    <div class="resume-stories-listing__layout">
+                        <div class="resume-stories-listing__main">
+                            {% if posts is empty %}
+                                <div class="resume-blog-empty">
+                                    <h2>Aucun article trouvé</h2>
+                                    <p>Essaie une autre rubrique, un autre tag ou un mot-clé plus large.</p>
+                                </div>
+                            {% else %}
+                                {% for post in posts %}
+                                    {% set imagePath = post.featuredImagePath %}
+                                    {% set imageUrl = imagePath
+                                        ? (imagePath starts with 'http'
+                                            ? imagePath
+                                            : asset(imagePath starts with '/' ? imagePath|slice(1) : 'uploads/blog/' ~ imagePath))
+                                        : asset(page.heroImageLightPath is not empty ? 'uploads/homepage/' ~ page.heroImageLightPath : 'uploads/homepage/hero-1775224541.png') %}
+                                    <article class="resume-stories-list-card">
+                                        <a href="{{ path('app_blog_show', {slug: post.slug}) }}" class="resume-stories-list-card__media">
+                                            <img src="{{ imageUrl }}" alt="{{ post.title }}" loading="lazy" decoding="async">
+                                        </a>
+                                        <div class="resume-stories-list-card__content">
+                                            <div class="resume-stories-meta">
+                                                {% if post.primaryCategory %}
+                                                    <a href="{{ path('app_blog_teaser', {category: post.primaryCategory.slug}) }}" class="resume-stories-badge">{{ post.primaryCategory.name }}</a>
+                                                {% endif %}
+                                                {% if post.publishedAt %}<span>{{ post.publishedAt|date('d M Y') }}</span>{% endif %}
+                                                <span>{{ post.readingTime }} min</span>
+                                            </div>
+                                            <h2 class="resume-blog-card__title"><a href="{{ path('app_blog_show', {slug: post.slug}) }}">{{ post.title }}</a></h2>
+                                            <p>{{ post.excerpt }}</p>
+                                            <a href="{{ path('app_blog_show', {slug: post.slug}) }}" class="resume-stories-read-more">Lire l’article</a>
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <aside class="resume-stories-listing__sidebar">
+                            {% include 'blog/_sidebar.html.twig' with {
+                                categories: categories,
+                                tags: tags,
+                                featuredPosts: featuredPosts,
+                                recentPosts: recentPosts,
+                                activeCategory: activeCategory,
+                                activeTag: activeTag,
+                                searchQuery: searchQuery,
+                                sidebarAuthor: sidebarAuthor
+                            } only %}
+                        </aside>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <twig:Home:Footer :page="page" />
+{% endblock %}

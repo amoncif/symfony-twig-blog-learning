@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }}</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --border: #d8e1ef;
+            --text: #162033;
+            --muted: #5d6a80;
+            --primary: #4d67c8;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 20px 56px; }
+        .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .topbar a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+        .badge { border: 1px solid var(--border); border-radius: 999px; color: var(--text); display: inline-flex; padding: 10px 14px; text-decoration: none; }
+        .badge.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 18px 40px rgba(17, 24, 39, 0.05); margin-bottom: 14px; }
+        .meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+        p { line-height: 1.7; }
+        pre { background: #0f172a; color: #f8fafc; border-radius: 14px; padding: 14px; overflow: auto; }
+        .alert { background: #fff8db; border: 1px solid #f0e2a8; border-radius: 14px; padding: 14px 16px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div>
+            <h1>{{ page_title }}</h1>
+            <p>Lecture rapide des logs applicatifs par niveau de criticité.</p>
+        </div>
+        <a href="{{ path('admin') }}">Retour à l’admin</a>
+    </div>
+
+    <div class="filters">
+        {% for level in levels %}
+            {% set count = level == 'all' ? logView.entries|length : logView.levels[level]|default(0) %}
+            <a href="{{ path('admin_application_logs', { level: level }) }}" class="badge {{ logView.selectedLevel == level ? 'active' : '' }}">
+                {{ level|upper }} · {{ count }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <p style="color:#5d6a80;margin-bottom:18px;">Fichier lu : <code>{{ logView.path }}</code></p>
+
+    {% if not logView.exists %}
+        <div class="alert">Aucun fichier de log lisible pour l’instant. La prod écrira dans ce fichier dès qu’un log applicatif sera émis.</div>
+    {% elseif logView.entries is empty %}
+        <div class="alert">Aucun log pour ce niveau de criticité.</div>
+    {% else %}
+        {% for entry in logView.entries %}
+            <article class="card">
+                <div class="meta">
+                    <strong>{{ entry.level|upper }}</strong>
+                    {% if entry.datetime %}<span>{{ entry.datetime }}</span>{% endif %}
+                    {% if entry.channel %}<span>Canal : {{ entry.channel }}</span>{% endif %}
+                </div>
+                <p>{{ entry.message }}</p>
+                {% if entry.context %}
+                    <details style="margin-top:10px;">
+                        <summary>Contexte</summary>
+                        <pre>{{ entry.context }}</pre>
+                    </details>
+                {% endif %}
+                {% if entry.extra %}
+                    <details style="margin-top:10px;">
+                        <summary>Extra</summary>
+                        <pre>{{ entry.extra }}</pre>
+                    </details>
+                {% endif %}
+            </article>
+        {% endfor %}
+    {% endif %}
+</div>
+</body>
+</html>

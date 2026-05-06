@@ -1,0 +1,85 @@
+<section class="resume-blog-filters" aria-label="Navigation du blog">
+    <div class="resume-blog-filters__top">
+        <div class="resume-blog-filters__intro">
+            <span class="resume-blog-filters__eyebrow">Navigation</span>
+            <h2>Rubriques et mots-clés</h2>
+            <p>Filtre les articles par rubrique ou par tag, puis utilise la recherche pour affiner.</p>
+        </div>
+
+        <form action="{{ path('app_blog_teaser') }}" method="get" class="resume-blog-filters__search" role="search">
+            {% if activeCategory is defined and activeCategory %}
+                <input type="hidden" name="category" value="{{ activeCategory.slug }}">
+            {% endif %}
+            {% if activeTag is defined and activeTag %}
+                <input type="hidden" name="tag" value="{{ activeTag.slug }}">
+            {% endif %}
+            <input
+                type="search"
+                name="q"
+                value="{{ searchQuery|default('') }}"
+                placeholder="Symfony, API Platform, performance, Docker..."
+                aria-label="Rechercher dans le blog"
+                data-blog-filter-search
+            >
+            <kbd class="resume-blog-filters__shortcut" aria-hidden="true">Ctrl+K</kbd>
+        </form>
+    </div>
+
+    {% if categories is not empty %}
+        <div class="resume-blog-filters__group">
+            <span class="resume-blog-filters__label">Rubriques</span>
+            <div class="resume-blog-filters__chips">
+                <a
+                    href="{{ path('app_blog_teaser', queryFiltersWithoutTaxonomy|default({})) }}"
+                    class="resume-blog-filters__chip {% if (activeCategory is not defined or not activeCategory) and (activeTag is not defined or not activeTag) %}is-active{% endif %}"
+                    data-blog-filter-chip
+                    data-filter-kind="all"
+                    data-category-slug=""
+                    data-tag-slug=""
+                    role="button"
+                    aria-pressed="{{ (activeCategory is not defined or not activeCategory) and (activeTag is not defined or not activeTag) ? 'true' : 'false' }}"
+                >
+                    <span>Toutes</span>
+                </a>
+                {% for item in categories %}
+                    <a
+                        href="{{ path('app_blog_teaser', queryFiltersWithoutTaxonomy|default({})) }}"
+                        class="resume-blog-filters__chip"
+                        data-blog-filter-chip
+                        data-filter-kind="all"
+                        data-category-slug=""
+                        data-tag-slug=""
+                        role="button"
+                        aria-pressed="false"
+                    >
+                        <span>{{ item.category.name|lower }}</span>
+                        <small>{{ item.postCount }}</small>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if tags is not empty %}
+        <div class="resume-blog-filters__group">
+            <span class="resume-blog-filters__label">Tags</span>
+            <div class="resume-blog-filters__chips">
+                {% for item in tags|default([]) %}
+                    <a
+                        href="{{ path('app_blog_teaser', (queryFiltersWithoutCategory|default({}))|merge({tag: item.tag.slug, page: 1})) }}"
+                        class="resume-blog-filters__chip {% if activeTag is defined and activeTag and activeTag.slug == item.tag.slug %}is-active{% endif %}"
+                        data-blog-filter-chip
+                        data-filter-kind="tag"
+                        data-category-slug=""
+                        data-tag-slug="{{ item.tag.slug }}"
+                        role="button"
+                        aria-pressed="{{ activeTag is defined and activeTag and activeTag.slug == item.tag.slug ? 'true' : 'false' }}"
+                    >
+                        <span>{{ item.tag.name|lower }}</span>
+                        <small>{{ item.postCount }}</small>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</section>
